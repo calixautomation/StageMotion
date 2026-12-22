@@ -1,0 +1,15 @@
+[submodule "FreeRTOS-Kernel"]
+	path = firmware/FreeRTOS
+	url = https://github.com/FreeRTOS/FreeRTOS-Kernel.git
+[submodule "stm32g4xx-hal-driver"]
+	path = firmware/Drivers/STM32G4xx_HAL_Driver
+	url = https://github.com/STMicroelectronics/stm32g4xx-hal-driver.git
+[submodule "cmsis-device-g4"]
+	path = firmware/Drivers/CMSIS/Device/ST/STM32G4xx
+	url = https://github.com/STMicroelectronics/cmsis-device-g4.git
+[submodule "stm32g4xx-nucleo-bsp"]
+	path = firmware/Drivers/BSP/STM32G4xx_Nucleo
+	url = https://github.com/STMicroelectronics/stm32g4xx-nucleo-bsp.git
+[submodule "CMSIS_5"]
+	path = firmware/Drivers/CMSIS/Core
+	url = https://github.com/ARM-software/CMSIS_5.git

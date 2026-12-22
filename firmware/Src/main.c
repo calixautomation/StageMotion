@@ -51,6 +51,7 @@ static GPIO_InitTypeDef  GPIO_InitStruct;
 /* Private function prototypes -----------------------------------------------*/
 void SystemClock_Config(void);
 /* USER CODE BEGIN PFP */
+void start_board(void);
 
 /* USER CODE END PFP */
 
@@ -108,6 +109,7 @@ int main(void)
   GPIO_InitStruct.Pin = LED2_PIN;
   HAL_GPIO_Init(LED2_GPIO_PORT, &GPIO_InitStruct);
 
+  start_board();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -117,9 +119,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    HAL_GPIO_TogglePin(LED2_GPIO_PORT, LED2_PIN);
-    /* Insert delay 100 ms */
-    HAL_Delay(100);
+    Error_Handler();
 
   }
   /* USER CODE END 3 */
