@@ -9,9 +9,40 @@ Independent STM32G474RE project for modular linear and rotary stages.
 
 1. Extract the entire repository. In STM32CubeIDE, use File → Import → General → Existing Projects into Workspace.
 2. Select the firmware/STM32CubeIDE directory. Leave “Copy projects into workspace” unchecked because sources are linked from the parent folder.
-3. Build Debug and run via ST-LINK on a NUCLEO-G474RE with no motor hardware attached. Expect LD2 to toggle every 100 ms.
+3. Build Debug and run via ST-LINK with no drivers attached. LD2 should toggle every 500 ms.
+4. Open the ST-LINK virtual COM port at 115200 8N1 without flow control. Send one line at a time with CR, LF or CRLF.
 
-This baseline tests board startup only. FreeRTOS, UART command processing, HRTIM and TMC2209 are planned. The CubeMX file firmware/StageMotion.ioc accompanies the ST example. The LED setup is in C. Generate into a temporary folder and compare changes before replacing project files.
+| Request | Expected reply |
+|---|---|
+| PING | PONG |
+| SYS.STATUS | OK CLK=170000000 MOTION=OFF |
+| MOVE | ERR COMMAND |
+| 32 printable characters | ERR FRAME |
+
+Repeat PING after an error. The LED should continue blinking. Blank lines are ignored.
+The clock field reports the checked configuration, not a frequency measurement.
+
+## Resources
+
+| Function | Allocation |
+|---|---|
+| System clock | HSI16 / 4 × 85 / 2, boost mode, HCLK and PCLK1 checked at 170 MHz |
+| PC serial | LPUART1 PA2 TX and PA3 RX, AF12, RX interrupt priority 6, 128-entry queue |
+| Scheduler | FreeRTOS 11.2.0 GCC ARM_CM4F, heap_4, 1 kHz shared HAL/RTOS SysTick, PendSV and SysTick priority 15 |
+| Debug and heartbeat | PA13/PA14 SWD, PA5 LD2 |
+| Candidate STEP 1–5 | HRTIM1 CHA1 PA8, CHB1 PA10, CHC1 PB12, CHD1 PB14, CHE1 PC8 |
+
+The STEP pins are reserved on paper only. No driver, pulse generation, watchdog supervision or movement commands are enabled. The console task combines reception and decoding for this board check. Keep motor power disconnected.
+
+The .ioc records clocks and pin assignments. Native FreeRTOS, interrupt ownership and the console are maintained manually. Regenerating in place can overwrite them. Compare generated files in a separate directory.
+
+Host test from the repository root
+
+```sh
+cc -std=c11 -Wall -Wextra -Werror -Ifirmware/Inc tests/console.c -o /tmp/stage-console && /tmp/stage-console
+```
+
+Included [FreeRTOS Kernel V11.2.0](https://github.com/FreeRTOS/FreeRTOS-Kernel/tree/V11.2.0) sources and license are under firmware/FreeRTOS. The port and heap source files are flattened into that folder.
 
 ## Upstream sources
 
