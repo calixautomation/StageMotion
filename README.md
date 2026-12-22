@@ -4,6 +4,7 @@ Independent STM32G474RE project for modular linear and rotary stages.
 
 - [System requirements](docs/requirements/system.md)
 - [Firmware requirements and verification](docs/requirements/firmware.md)
+- [Implementation status and GitHub issue backlog](docs/implementation-status.md)
 
 ## Checkout
 
@@ -15,7 +16,6 @@ cd StageMotion
 git submodule update --init
 ```
 
-Before the bring-up branch merges, add `--branch feature/g474-bringup` to the clone command.
 After switching branches or pulling changes, run `git submodule update --init` again.
 See [dependencies and build checks](docs/dependencies.md) before changing any pin.
 
