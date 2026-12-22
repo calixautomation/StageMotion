@@ -39,12 +39,30 @@ for option in ET.parse(ide / ".cproject").iter("option"):
         if path not in includes:
             includes.append(path)
 
+# Resolve the linker options used by the IDE, including the Release profile.
+profiles = {c.get("name"): c for c in ET.parse(ide / ".cproject").iter("configuration")}
+scripts = set()
+for name in ("Debug", "Release"):
+    for lang in ("c", "cpp"):
+        key = f"com.st.stm32cube.ide.mcu.gnu.managedbuild.tool.{lang}.linker.option.script"
+        option = profiles[name].find(f".//option[@superClass='{key}']")
+        if option is None:
+            raise ValueError(f"{name} {lang}: missing linker script setting")
+        value = option.get("value", "").replace("${ProjDirPath}", str(ide.resolve()))
+        script = (ide / name / value).resolve()
+        if not script.is_file():
+            raise FileNotFoundError(f"{name} {lang}: {script}")
+        scripts.add(script)
+if len(scripts) != 1:
+    raise ValueError(f"Inconsistent linker scripts: {scripts}")
+linker_script = scripts.pop()
+
 elf = out / "StageMotion.elf"
 run("arm-none-eabi-gcc", "-mcpu=cortex-m4", "-mthumb", "-mfpu=fpv4-sp-d16",
     "-mfloat-abi=hard", "-Os", "-g", "-ffunction-sections", "-fdata-sections",
     "-DUSE_HAL_DRIVER", "-DSTM32G474xx", "-DUSE_NUCLEO_64",
     *["-I" + str(path) for path in includes], *sources,
-    "-T", ide / "STM32G474RETX_FLASH.ld", "-Wl,--gc-sections", "-lnosys", "-o", elf)
+    "-T", linker_script, "-Wl,--gc-sections", "-lnosys", "-o", elf)
 run("arm-none-eabi-size", elf)
 symbols = subprocess.check_output(["arm-none-eabi-nm", elf], text=True)
 for handler in ("SysTick_Handler", "SVC_Handler", "PendSV_Handler", "LPUART1_IRQHandler"):
