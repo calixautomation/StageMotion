@@ -157,9 +157,9 @@
 			<locationURI>$%7BPARENT-1-PROJECT_LOC%7D/Drivers/BSP/STM32G4xx_Nucleo/stm32g4xx_nucleo.c</locationURI>
 		</link>
 	<link><name>Application/User/bringup.c</name><type>1</type><locationURI>$%7BPARENT-1-PROJECT_LOC%7D/Src/bringup.c</locationURI></link>
-<link><name>Application/User/heap_4.c</name><type>1</type><locationURI>$%7BPARENT-1-PROJECT_LOC%7D/FreeRTOS/heap_4.c</locationURI></link>
+<link><name>Application/User/heap_4.c</name><type>1</type><locationURI>$%7BPARENT-1-PROJECT_LOC%7D/FreeRTOS/portable/MemMang/heap_4.c</locationURI></link>
 <link><name>Application/User/list.c</name><type>1</type><locationURI>$%7BPARENT-1-PROJECT_LOC%7D/FreeRTOS/list.c</locationURI></link>
-<link><name>Application/User/port.c</name><type>1</type><locationURI>$%7BPARENT-1-PROJECT_LOC%7D/FreeRTOS/port.c</locationURI></link>
+<link><name>Application/User/port.c</name><type>1</type><locationURI>$%7BPARENT-1-PROJECT_LOC%7D/FreeRTOS/portable/GCC/ARM_CM4F/port.c</locationURI></link>
 <link><name>Application/User/queue.c</name><type>1</type><locationURI>$%7BPARENT-1-PROJECT_LOC%7D/FreeRTOS/queue.c</locationURI></link>
 <link><name>Application/User/tasks.c</name><type>1</type><locationURI>$%7BPARENT-1-PROJECT_LOC%7D/FreeRTOS/tasks.c</locationURI></link>
 </linkedResources>

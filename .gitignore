@@ -3,3 +3,4 @@ Release/
 .metadata/
 *.o
 *.launch
+/build/

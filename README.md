@@ -5,9 +5,23 @@ Independent STM32G474RE project for modular linear and rotary stages.
 - [System requirements](docs/requirements/system.md)
 - [Firmware requirements and verification](docs/requirements/firmware.md)
 
+## Checkout
+
+Use Git with submodules. A GitHub source ZIP omits the dependency files.
+
+```sh
+git clone --recurse-submodules https://github.com/calixautomation/StageMotion.git
+cd StageMotion
+git submodule update --init
+```
+
+Before the bring-up branch merges, add `--branch feature/g474-bringup` to the clone command.
+After switching branches or pulling changes, run `git submodule update --init` again.
+See [dependencies and build checks](docs/dependencies.md) before changing any pin.
+
 ## First board check
 
-1. Extract the entire repository. In STM32CubeIDE, use File → Import → General → Existing Projects into Workspace.
+1. Initialize the five submodules. In STM32CubeIDE, use File → Import → General → Existing Projects into Workspace.
 2. Select the firmware/STM32CubeIDE directory. Leave “Copy projects into workspace” unchecked because sources are linked from the parent folder.
 3. Build Debug and run via ST-LINK with no drivers attached. LD2 should toggle every 500 ms.
 4. Open the ST-LINK virtual COM port at 115200 8N1 without flow control. Send one line at a time with CR, LF or CRLF.
@@ -41,8 +55,6 @@ Host test from the repository root
 ```sh
 cc -std=c11 -Wall -Wextra -Werror -Ifirmware/Inc tests/console.c -o /tmp/stage-console && /tmp/stage-console
 ```
-
-Included [FreeRTOS Kernel V11.2.0](https://github.com/FreeRTOS/FreeRTOS-Kernel/tree/V11.2.0) sources and license are under firmware/FreeRTOS. The port and heap source files are flattened into that folder.
 
 ## Upstream sources
 
