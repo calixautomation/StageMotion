@@ -7,6 +7,43 @@
 static UART_HandleTypeDef serial;
 static QueueHandle_t rx;
 static volatile bool dropped;
+static TaskHandle_t console_handle, led_handle;
+
+void vApplicationMallocFailedHook(void)
+{
+    taskDISABLE_INTERRUPTS();
+    Error_Handler();
+}
+
+void vApplicationStackOverflowHook(TaskHandle_t task, char *name)
+{
+    (void)task;
+    (void)name;
+    taskDISABLE_INTERRUPTS();
+    Error_Handler();
+}
+
+static uint32_t stack_left(TaskHandle_t task)
+{
+    return uxTaskGetStackHighWaterMark(task) * sizeof(StackType_t);
+}
+
+static void snapshot(Report kind, uint32_t values[3])
+{
+    if (kind == REPORT_MEMORY) {
+        values[0] = configTOTAL_HEAP_SIZE;
+        values[1] = xPortGetFreeHeapSize();
+        values[2] = xPortGetMinimumEverFreeHeapSize();
+    } else if (kind == REPORT_STACKS) {
+        values[0] = stack_left(console_handle);
+        values[1] = stack_left(led_handle);
+        values[2] = stack_left(xTaskGetIdleTaskHandle());
+    } else {
+        values[0] = HAL_RCC_GetHCLKFreq();
+        values[1] = xTaskGetTickCount(); /* 1 kHz, wraps after ~49.7 days */
+        values[2] = dropped;
+    }
+}
 
 void LPUART1_IRQHandler(void)
 {
@@ -70,8 +107,8 @@ void start_board(void)
     serial.Init.ClockPrescaler = UART_PRESCALER_DIV1;
     if (HAL_UART_Init(&serial) != HAL_OK) Error_Handler();
     rx = xQueueCreate(128, sizeof(uint16_t));
-    if (!rx || xTaskCreate(console_task, "console", 512, NULL, 2, NULL) != pdPASS ||
-        xTaskCreate(heartbeat, "led", 256, NULL, 1, NULL) != pdPASS) Error_Handler();
+    if (!rx || xTaskCreate(console_task, "console", 512, NULL, 2, &console_handle) != pdPASS ||
+        xTaskCreate(heartbeat, "led", 256, NULL, 1, &led_handle) != pdPASS) Error_Handler();
     vTaskStartScheduler();
     Error_Handler();
 }

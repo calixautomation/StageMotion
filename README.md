@@ -29,7 +29,9 @@ See [dependencies and build checks](docs/dependencies.md) before changing any pi
 | Request | Expected reply |
 |---|---|
 | PING | PONG |
-| SYS.STATUS | OK CLK=170000000 MOTION=OFF |
+| SYS.STATUS | OK CLK=170000000 MOTION=OFF UP_MS=… RX_PENDING_ERROR=… |
+| SYS.MEM | OK TOTAL=… FREE=… MIN_FREE=… (heap bytes) |
+| SYS.TASKS | OK MIN_CONSOLE=… MIN_LED=… MIN_IDLE=… (minimum unused stack bytes) |
 | MOVE | ERR COMMAND |
 | 32 printable characters | ERR FRAME |
 
