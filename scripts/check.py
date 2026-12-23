@@ -62,7 +62,7 @@ run("arm-none-eabi-gcc", "-mcpu=cortex-m4", "-mthumb", "-mfpu=fpv4-sp-d16",
     "-mfloat-abi=hard", "-Os", "-g", "-ffunction-sections", "-fdata-sections",
     "-DUSE_HAL_DRIVER", "-DSTM32G474xx", "-DUSE_NUCLEO_64",
     *["-I" + str(path) for path in includes], *sources,
-    "-T", linker_script, "-Wl,--gc-sections", "-lnosys", "-o", elf)
+    "-T", linker_script, "-Wl,--gc-sections,--print-memory-usage", "-Wl,-Map=build/StageMotion.map", "-lnosys", "-o", elf)
 run("arm-none-eabi-size", elf)
 symbols = subprocess.check_output(["arm-none-eabi-nm", elf], text=True)
 for handler in ("SysTick_Handler", "SVC_Handler", "PendSV_Handler", "LPUART1_IRQHandler"):
