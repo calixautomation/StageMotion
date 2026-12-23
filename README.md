@@ -59,3 +59,5 @@ cc -std=c11 -Wall -Wextra -Werror -Ifirmware/Inc tests/console.c -o /tmp/stage-c
 ## Upstream sources
 
 Adapted from STMicroelectronics [STM32CubeG4 GPIO_IOToggle](https://github.com/STMicroelectronics/STM32CubeG4/tree/master/Projects/NUCLEO-G474RE/Examples/GPIO/GPIO_IOToggle). Project names and links were adjusted for this repository. Included sources come from STM32CubeG4, cmsis-device-g4, stm32g4xx-hal-driver and stm32g4xx-nucleo-bsp. See the bundled license files under firmware and Drivers.
+
+[Memory measurements and feature history](docs/memory-budget.md)
