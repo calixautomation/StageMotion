@@ -65,6 +65,6 @@ run("arm-none-eabi-gcc", "-mcpu=cortex-m4", "-mthumb", "-mfpu=fpv4-sp-d16",
     "-T", linker_script, "-Wl,--gc-sections,--print-memory-usage", "-Wl,-Map=build/StageMotion.map", "-lnosys", "-o", elf)
 run("arm-none-eabi-size", elf)
 symbols = subprocess.check_output(["arm-none-eabi-nm", elf], text=True)
-for handler in ("SysTick_Handler", "SVC_Handler", "PendSV_Handler", "LPUART1_IRQHandler"):
+for handler in ("SysTick_Handler", "SVC_Handler", "PendSV_Handler", "LPUART1_IRQHandler", "HRTIM1_TIMA_IRQHandler"):
     if " T " + handler + "\n" not in symbols:
         raise RuntimeError("Missing strong handler " + handler)
