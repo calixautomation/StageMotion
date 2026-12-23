@@ -2,6 +2,70 @@
 #include "FreeRTOS.h"
 #include "task.h"
 #include "queue.h"
+#include "step_bench.h"
+
+static bool trigger_ready(void)
+{
+    static bool initialized;
+    if (initialized) return true;
+    if (HAL_RCC_GetPCLK2Freq() != 170000000U) return false;
+    __HAL_RCC_HRTIM1_CLK_ENABLE();
+    __HAL_RCC_HRTIM1_FORCE_RESET();
+    __HAL_RCC_HRTIM1_RELEASE_RESET();
+    HRTIM1->sCommonRegs.DLLCR = HRTIM_DLLCR_CAL;
+    uint32_t start = HAL_GetTick();
+    while (!(HRTIM1->sCommonRegs.ISR & HRTIM_ISR_DLLRDY)) {
+        if (HAL_GetTick() - start >= 10U) return false;
+    }
+
+    /* RM0440: CK_PSC=7, 170 MHz / 4. Retriggerable single shot,
+     * no free-running counter. CMP3 occurs long after STEP falls. */
+    HRTIM_Timerx_TypeDef *a = &HRTIM1->sTimerxRegs[0];
+    a->TIMxCR = HRTIM_TIMCR_CK_PSC | HRTIM_TIMCR_RETRIG;
+    a->PERxR = 51000U;
+    a->CMP1xR = 850U;    /* 20 us direction setup */
+    a->CMP2xR = 1275U;   /* 10 us high */
+    a->CMP3xR = 42500U;  /* 1 ms plus interrupt latency between shots */
+    a->SETx1R = HRTIM_SET1R_CMP1;
+    a->RSTx1R = HRTIM_RST1R_CMP2;
+    a->TIMxICR = HRTIM_TIMICR_CMP3C;
+    a->TIMxDIER = HRTIM_TIMDIER_CMP3IE;
+    HAL_NVIC_SetPriority(HRTIM1_TIMA_IRQn, 4, 0);
+    HAL_NVIC_EnableIRQ(HRTIM1_TIMA_IRQn);
+
+    GPIO_InitTypeDef pin = { .Pin = GPIO_PIN_9, .Mode = GPIO_MODE_OUTPUT_PP,
+        .Pull = GPIO_PULLDOWN, .Speed = GPIO_SPEED_FREQ_LOW };
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, GPIO_PIN_RESET);
+    HAL_GPIO_Init(GPIOA, &pin);
+    pin.Pin = GPIO_PIN_8;
+    pin.Mode = GPIO_MODE_AF_PP;
+    pin.Alternate = GPIO_AF13_HRTIM1;
+    HAL_GPIO_Init(GPIOA, &pin);
+    HRTIM1->sMasterRegs.MCR |= HRTIM_MCR_TACEN;
+    HRTIM1->sCommonRegs.OENR = HRTIM_OENR_TA1OEN;
+    initialized = true;
+    return true;
+}
+
+static void set_direction(bool positive)
+{
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_9, positive ? GPIO_PIN_SET : GPIO_PIN_RESET);
+}
+
+static void trigger_shot(void)
+{
+    HRTIM1->sCommonRegs.CR2 = HRTIM_CR2_TARST;
+}
+
+void HRTIM1_TIMA_IRQHandler(void)
+{
+    HRTIM_Timerx_TypeDef *a = &HRTIM1->sTimerxRegs[0];
+    if (a->TIMxISR & HRTIM_TIMISR_CMP3) {
+        a->TIMxICR = HRTIM_TIMICR_CMP3C;
+        shot_complete();
+        __DSB();
+    }
+}
 #include "console.h"
 
 static UART_HandleTypeDef serial;

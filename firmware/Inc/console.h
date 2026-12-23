@@ -63,6 +63,16 @@ static inline const char *consume(Line *line, uint16_t ch)
         reply = report(REPORT_MEMORY);
     else if (!strcmp(line->data, "SYS.TASKS"))
         reply = report(REPORT_STACKS);
+    else if (!strcmp(line->data, "BENCH.STATUS"))
+        reply = shots_left ? "OK BUSY\r\n" : "OK IDLE\r\n";
+    else if (!strncmp(line->data, "BENCH.STEP ", 11)) {
+        const char *arg = line->data + 11;
+        bool valid = *arg == '+' || *arg == '-';
+        const char *n = valid ? arg + 1 : "";
+        uint32_t count = !strcmp(n, "1") ? 1U : !strcmp(n, "10") ? 10U :
+                         !strcmp(n, "3200") ? 3200U : 0U;
+        reply = valid && count ? bench_start(count, *arg == '+') : "ERR ARG\r\n";
+    }
     else if (line->used)
         reply = "ERR COMMAND\r\n";
     line->used = 0;
