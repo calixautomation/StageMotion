@@ -4,11 +4,13 @@ Use bytes throughout. Keep separate rows for CubeIDE Debug, Release and scripts/
 
 | Revision / build | Flash used | RAM reserved | RAM left | RAM change | Minimum free RTOS heap | Minimum stack left (console / LED / idle) |
 |---|---:|---:|---:|---:|---:|---|
-| Bring-up before diagnostics | — | — | — | baseline | — | — |
-| Minimal diagnostics | — | — | — | — | — | — |
+| [Baseline cc58bad](https://github.com/calixautomation/StageMotion/actions/runs/51225937725) | 13396 | 18800 | 112272 | baseline | — | — |
+| [Diagnostics 15a2c47](https://github.com/calixautomation/StageMotion/actions/runs/51226141350) | 14052 | 18904 | 112168 | +104 | — | — |
 | Single-axis HRTIM | — | — | — | — | — | — |
 | Driver and first axis | — | — | — | — | — | — |
 | Five axes | — | — | — | — | — | — |
+
+Both measured rows use scripts/check.py with Arm GCC 13.2.rel1 at -Os. Diagnostics added 656 bytes of flash. Runtime margins require board testing.
 
 1. Initialize submodules and clean-build both IDE profiles. Run python3 scripts/check.py for the separate GCC build. Save linker region reports and the map (build/StageMotion.map for GCC).
 2. Subtract RAM used from 131072 and flash used from 524288. Check ucHeap in the map. The 16384-byte FreeRTOS arena includes dynamic task stacks and queues. Never subtract it twice. Linker headroom excludes additional runtime growth of the C heap and main stack.
