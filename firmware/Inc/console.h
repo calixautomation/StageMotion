@@ -2,6 +2,38 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
+typedef enum { REPORT_MEMORY, REPORT_STACKS, REPORT_STATUS } Report;
+static void snapshot(Report kind, uint32_t values[3]);
+
+/* One console owns this buffer. Each value needs at most 10 digits. */
+static inline const char *report(Report kind)
+{
+    static const char *const labels[][3] = {
+        {"OK TOTAL=", " FREE=", " MIN_FREE="},
+        {"OK MIN_CONSOLE=", " MIN_LED=", " MIN_IDLE="},
+        {"OK CLK=", " MOTION=OFF UP_MS=", " RX_PENDING_ERROR="}
+    };
+    static char out[96];
+    uint32_t values[3];
+    snapshot(kind, values);
+    char *p = out;
+    for (unsigned i = 0; i < 3; ++i) {
+        const char *label = labels[kind][i];
+        while (*label) *p++ = *label++;
+        uint32_t n = values[i];
+        char digits[10];
+        unsigned count = 0;
+        do {
+            digits[count++] = '0' + n % 10U;
+            n /= 10U;
+        } while (n);
+        while (count) *p++ = digits[--count];
+    }
+    *p++ = '\r';
+    *p++ = '\n';
+    *p = 0;
+    return out;
+}
 
 typedef struct {
     char data[32];
@@ -26,7 +58,11 @@ static inline const char *consume(Line *line, uint16_t ch)
     else if (!strcmp(line->data, "PING"))
         reply = "PONG\r\n";
     else if (!strcmp(line->data, "SYS.STATUS"))
-        reply = "OK CLK=170000000 MOTION=OFF\r\n";
+        reply = report(REPORT_STATUS);
+    else if (!strcmp(line->data, "SYS.MEM"))
+        reply = report(REPORT_MEMORY);
+    else if (!strcmp(line->data, "SYS.TASKS"))
+        reply = report(REPORT_STACKS);
     else if (line->used)
         reply = "ERR COMMAND\r\n";
     line->used = 0;
