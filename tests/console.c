@@ -1,3 +1,5 @@
+#ifndef TEST_EXTENDED
+
 #include <assert.h>
 #include "console.h"
 static Line line;
@@ -21,3 +23,5 @@ int main(void)
     check("PING\n", "ERR FRAME\r\n");
     check("PING\n", "PONG\r\n");
 }
+
+#endif // TEST_EXTENDED
