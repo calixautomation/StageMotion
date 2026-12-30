@@ -50,11 +50,107 @@ The STEP pins are reserved on paper only. No driver, pulse generation, watchdog 
 
 The .ioc records clocks and pin assignments. Native FreeRTOS, interrupt ownership and the console are maintained manually. Regenerating in place can overwrite them. Compare generated files in a separate directory.
 
-Host test from the repository root
+## Host-side unit tests
+
+The UART console parser supports two platform-independent test
+profiles selected at compile time. Both profiles run on the host
+machine without requiring STM32 hardware.
+
+Run all commands from the repository root using a native C compiler.
+
+| Profile | Framework | Compiler flag |
+|---------|-----------|---------------|
+| Basic | Standard C assertions | None (default) |
+| Extended | Unity v2.6.1 | `-DTEST_EXTENDED` |
+
+### Basic profile
+
+Runs the original console tests covering command parsing, invalid
+commands, buffer overflow and UART error recovery.
+
+No external testing framework is required.
+
+**Linux / macOS**
 
 ```sh
 cc -std=c11 -Wall -Wextra -Werror -Ifirmware/Inc tests/console.c -o /tmp/stage-console && /tmp/stage-console
 ```
+
+**Windows (PowerShell)**
+
+```powershell
+gcc -std=c11 -Wall -Wextra -Werror -Ifirmware/Inc tests/console.c -o "$env:TEMP\stage-basic.exe"
+& "$env:TEMP\stage-basic.exe"
+$LASTEXITCODE
+```
+
+Successful execution produces no console output and returns exit code 0.
+
+### Extended profile
+
+Uses [Unity](https://github.com/ThrowTheSwitch/Unity) to provide
+individual test results, assertion diagnostics and a test summary.
+
+The extended suite covers:
+
+- Fragmented GUI messages
+- Consecutive GUI frames
+- Linear stage button commands
+- Frame size boundaries and overflow recovery
+- UART error handling and recovery
+- Existing console command regression
+
+#### Initialise Unity
+
+Unity is included as a Git submodule. Initialise it before building
+the extended profile.
+
+```sh
+git submodule update --init tests/Unity
+```
+
+#### Build and run
+
+**Linux / macOS**
+
+```sh
+cc -std=c11 -Wall -Wextra -Werror -DTEST_EXTENDED \
+    -Ifirmware/Inc -Itests/Unity/src \
+    tests/console.c tests/console_unity.c tests/Unity/src/unity.c \
+    -o /tmp/stage-extended && /tmp/stage-extended
+```
+
+**Windows (PowerShell)**
+
+```powershell
+gcc -std=c11 -Wall -Wextra -Werror -DTEST_EXTENDED -Ifirmware/Inc -Itests/Unity/src tests/console.c tests/console_unity.c tests/Unity/src/unity.c -o "$env:TEMP\stage-extended.exe"
+& "$env:TEMP\stage-extended.exe"
+$LASTEXITCODE
+```
+
+#### Expected test summary
+
+```text
+-----------------------
+6 Tests 0 Failures 0 Ignored
+OK
+```
+
+Both profiles return exit code 0 on success and a non-zero exit
+code on failure.
+
+### Test profile selection
+
+Conditional compilation ensures that only one test entry point
+is active in each build.
+
+| Source file | Conditional guard |
+|-------------|-------------------|
+| `tests/console.c` | `#ifndef TEST_EXTENDED` |
+| `tests/console_unity.c` | `#ifdef TEST_EXTENDED` |
+
+The basic profile remains the default and preserves the original
+testing workflow.
 
 ## Upstream sources
 
