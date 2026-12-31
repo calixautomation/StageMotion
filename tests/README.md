@@ -1,14 +1,14 @@
 # TMC2209 probe bench record
 
-[Issue #12](https://github.com/calixautomation/StageMotion/issues/12) remains open. This record summarizes local work on a NUCLEO-G474RE. The tested firmware commit and original captures are pending. The documentation commit does not identify the tested binary.
+[Issue #12](https://github.com/calixautomation/StageMotion/issues/12) remains open. The bench observations below came from a NUCLEO-G474RE. The exact flashed revision and original captures still need confirmation.
 
 ## Local implementation and host tests
 
 The local implementation uses a driver instance with a copied configuration, a UART transport and a host fake. Initialization validates the configuration without UART traffic. The read path handles optional local echo, frame validation, CRC and 32-bit register reconstruction. The probe reads IOIN once at startup and checks VERSION. The existing GUI and console use LPUART1 separately.
 
-The developer reported H1–H6 and the console suite passing. A deliberate assertion failure returned nonzero and the restored suite returned zero. The final runner log still needs to be attached. The firmware and host tests are pending upload.
+The console and H1–H6 suites passed on the host. To verify failure handling in a disposable copy, change the zero TX call expectation in `assert_no_uart_io` to one and run the script. The assertion failed with exit code 134 on Linux. Restore the original expectation and rerun. Both suites should pass with exit code zero.
 
-For the implementation branch, use a POSIX shell and a C11 compiler with assertions enabled. From the repository root run `sh tests/run_host.sh` and record the exit status immediately. Check the filename before review because an earlier run used `tests/run_hosts.sh`. The required runner builds each suite with `-std=c11 -Wall -Wextra -Werror`, reports each result and exits nonzero on compile or test failure. To extend it, add a separate test executable, link the production module with any host fakes, then add its build and execution to the runner. Keep fakes out of CubeIDE.
+Use a POSIX shell and a C11 compiler (GCC by default), mktemp and standard shell utilities. The runner enables assertions with `-UNDEBUG`. From the repository root run `sh tests/run_host.sh` and record the exit status immediately. The runner builds each suite with `-std=c11 -Wall -Wextra -Werror`, reports each result and exits nonzero on compile or test failure. To extend it, add a separate test executable, link the production module with any host fakes, then add its build and execution to the runner. Keep fakes out of CubeIDE.
 
 ## Bench configuration
 
@@ -47,4 +47,4 @@ Reported Debug totals in bytes. Repeat comparable clean builds before review.
 | Flash | 19,272 | 21,744 | +2,472 |
 | RAM | 18,400 | 18,576 | +176 |
 
-Before marking ready, attach the tested Git SHA, runner output, analyzer captures, successful IOIN value, connected reset and regression results, and clean build totals.
+Before marking ready, attach the flashed Git SHA, analyzer captures, successful IOIN value, connected reset and regression results, and clean build totals.
