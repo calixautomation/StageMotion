@@ -8,6 +8,9 @@
 #define TMC2209_REQUEST_SIZE  4U
 #define TMC2209_RESPONSE_SIZE 8U
 #define TMC2209_MASTER_ADDRESS 0xFFU
+#define TMC2209_REG_IOIN       0x06U
+#define TMC2209_VERSION        0x21U
+#define TMC2209_VERSION_SHIFT  24U
 
 static uint8_t tmc2209_crc8(const uint8_t *data, size_t length)
 {
@@ -171,6 +174,39 @@ tmc2209_result_t tmc2209_read_reg(
              ((uint32_t)response[4] << 16) |
              ((uint32_t)response[5] << 8)  |
              ((uint32_t)response[6]);
+
+    return TMC2209_OK;
+}
+
+tmc2209_result_t tmc2209_probe(
+    tmc2209_t *dev,
+    uint32_t *ioin)
+{
+    // Validate input arguments
+    if (dev == NULL || ioin == NULL)
+        return TMC2209_INVALID_ARGUMENT;
+
+    uint32_t raw_ioin;
+
+    // Read the IOIN register
+    tmc2209_result_t result = tmc2209_read_reg(
+        dev,
+        TMC2209_REG_IOIN,
+        &raw_ioin
+    );
+
+    if (result != TMC2209_OK)
+        return result;
+
+    // Extract the device version
+    uint8_t version =
+        (uint8_t)(raw_ioin >> TMC2209_VERSION_SHIFT);
+
+    if (version != TMC2209_VERSION)
+        return TMC2209_VERSION_MISMATCH;
+
+    // Publish the register value only on success
+    *ioin = raw_ioin;
 
     return TMC2209_OK;
 }
